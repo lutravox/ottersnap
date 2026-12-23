@@ -35,6 +35,15 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.0.8" date="2026-12-22" type="stable">
+      <description>
+        <p>
+          <ul>
+            <li>Copy the viewed image or snapshot to the clipboard from the Edit menu, Ctrl + C, or the viewer context menu</li>
+          </ul>
+        </p>
+      </description>
+    </release>
     <release version="1.0.7" date="2026-10-26" type="stable">
       <description>
         <p>

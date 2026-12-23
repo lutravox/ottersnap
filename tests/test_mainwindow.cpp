@@ -1,7 +1,9 @@
+#include <QClipboard>
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QImage>
 #include <QPainter>
 #include <QSignalSpy>
@@ -50,6 +52,10 @@ class MainWindowTestWrapper : public MainWindow {
 
     QAction *updatePathAction() {
         return m_actionUpdatePath;
+    }
+
+    QAction *copyAction() {
+        return m_actionCopy;
     }
 
     ImageSessionController *sessionController() {
@@ -404,6 +410,16 @@ class TestMainWindow : public QObject {
         QCOMPARE(m_window->sessionController()->openImage(aliasPath, false),
                  m_window->testTab(canonical)->session());
         QCOMPARE(m_window->tabPaths().size(), 1);
+    }
+
+    void testCopyCurrentImageToClipboard() {
+        m_window->testOpenImageFile(m_testFiles[0]);
+        QVERIFY(m_window->copyAction()->isEnabled());
+        m_window->copyAction()->trigger();
+
+        QImage copied = QGuiApplication::clipboard()->image();
+        QCOMPARE(copied.size(), QSize(100, 100));
+        QCOMPARE(copied.pixelColor(0, 0), QColor(Qt::blue));
     }
 
     void testUpdatePathActionState() {

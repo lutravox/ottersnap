@@ -102,6 +102,9 @@ class VkImageViewer : public QWidget, public IEffectsRenderer, public IViewer {
     /// @brief Emitted when the user clicks the image.
     void imageClicked();
 
+    /// @brief Emitted when the user requests to copy the viewed image.
+    void copyRequested();
+
     /// @brief Emitted when a color picking is requested at the given screen position.
     void colorPickRequested(QPointF screenPos);
 

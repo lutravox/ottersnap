@@ -177,6 +177,7 @@ void ShortcutSettingsPage::setupUi() {
 
     static const QMap<QString, QString> names = {
         {"file.open", tr("Open Image")},
+        {"edit.copy", tr("Copy Image")},
         {"tab.close", tr("Close Tab")},
         {"app.exit", tr("Exit")},
         {"snapshot.save", tr("Create Snapshot")},
@@ -237,6 +238,7 @@ void ShortcutSettingsPage::setupUi() {
         };
 
     createGroup(containerLayout, tr("Application"), {"file.open", "tab.close", "app.exit"});
+    createGroup(containerLayout, tr("Edit"), {"edit.copy"});
     createGroup(containerLayout, tr("Snapshots"), {"snapshot.save", "snapshot.delete"});
     createGroup(containerLayout,
                 tr("Viewer"),

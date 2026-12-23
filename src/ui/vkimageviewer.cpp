@@ -124,6 +124,12 @@ bool VkImageViewer::eventFilter(QObject *obj, QEvent *event) {
                     //  Context Menu
                     QMenu menu(this);
 
+                    QAction *copyAction = nullptr;
+                    if (m_hasImage) {
+                        copyAction = menu.addAction(tr("Copy Image"));
+                        menu.addSeparator();
+                    }
+
                     // View options
                     auto *scaleWithWindowAction = menu.addAction(tr("Scale with Window"));
                     scaleWithWindowAction->setCheckable(true);
@@ -154,7 +160,10 @@ bool VkImageViewer::eventFilter(QObject *obj, QEvent *event) {
 
                     QAction *selectedAction = menu.exec(me->globalPosition().toPoint());
 
-                    if (selectedAction == scaleWithWindowAction) {
+                    if (selectedAction == copyAction) {
+                        emit copyRequested();
+                        return true;
+                    } else if (selectedAction == scaleWithWindowAction) {
                         emit scaleWithWindowToggled(scaleWithWindowAction->isChecked());
                         return true;
                     } else if (selectedAction == resetViewAction) {

@@ -1,9 +1,10 @@
-#include "controllers/shortcutmanager.h"
 #include <QSettings>
+#include "controllers/shortcutmanager.h"
 
 const QMap<QString, QKeySequence>& ShortcutManager::defaults() {
     static const QMap<QString, QKeySequence> defaultShortcuts = {
         {"file.open", QKeySequence::Open},
+        {"edit.copy", QKeySequence::Copy},
         {"tab.close", QKeySequence::Close},
         {"app.exit", QKeySequence::Quit},
         {"snapshot.save", QKeySequence(Qt::CTRL | Qt::Key_S)},

@@ -117,6 +117,8 @@ void MainWindow::updateShortcut(const QString& actionId, const QKeySequence& seq
         m_actionCloseTab->setShortcut(sequence);
     else if (actionId == "app.exit")
         m_actionExit->setShortcut(sequence);
+    else if (actionId == "edit.copy")
+        m_actionCopy->setShortcut(sequence);
     else if (actionId == "snapshot.save")
         m_actionSaveSnapshot->setShortcut(sequence);
     else if (actionId == "snapshot.delete")
@@ -266,6 +268,11 @@ void MainWindow::setupUi() {
             &ImageSessionController::sessionInvalidated,
             this,
             &MainWindow::onSessionInvalidated);
+
+    connect(m_viewerState->viewer(),
+            &VkImageViewer::copyRequested,
+            this,
+            &MainWindow::onCopyCurrentImage);
 
     connect(m_viewerState->viewer(),
             &VkImageViewer::resetViewRequested,
@@ -433,6 +440,12 @@ void MainWindow::setupMenu() {
     connect(m_actionExit, &QAction::triggered, this, &QWidget::close);
 
     m_editMenu = menuBar()->addMenu(tr("&Edit"));
+    m_actionCopy = m_editMenu->addAction(tr("&Copy Image"));
+    m_actionCopy->setShortcut(m_settingsController->shortcutManager()->shortcutFor("edit.copy"));
+    connect(m_actionCopy, &QAction::triggered, this, &MainWindow::onCopyCurrentImage);
+
+    m_editMenu->addSeparator();
+
     m_actionSaveSnapshot = m_editMenu->addAction(tr("&Create Snapshot"));
     m_actionSaveSnapshot->setShortcut(
         m_settingsController->shortcutManager()->shortcutFor("snapshot.save"));
@@ -567,6 +580,7 @@ void MainWindow::updateMenuBar() {
             m_actionCloseAllTabs->setVisible(false);
             m_actionUpdatePath->setVisible(false);
             // Edit:
+            m_actionCopy->setVisible(false);
             m_actionSaveSnapshot->setVisible(false);
             m_actionDeleteSnapshot->setVisible(false);
             m_actionDeleteSelectedSnapshots->setVisible(false);
@@ -592,6 +606,7 @@ void MainWindow::updateMenuBar() {
             m_actionCloseAllTabs->setVisible(true);
             m_actionUpdatePath->setVisible(true);
             // Edit:
+            m_actionCopy->setVisible(true);
             m_actionSaveSnapshot->setVisible(true);
             m_actionDeleteSnapshot->setVisible(true);
             m_actionDeleteSelectedSnapshots->setVisible(true);
@@ -621,6 +636,7 @@ void MainWindow::updateMenuBar() {
         m_actionImportHistory->setEnabled(true);
         m_actionUpdatePath->setEnabled(true);
         // Edit:
+        m_actionCopy->setEnabled(index >= 0);
         // Disable if no snapshot is selected or if it's the current image ('C')
         m_actionDeleteSnapshot->setEnabled(index >= 0 && !tab->session()->isCurrentImage(index));
 
@@ -645,6 +661,7 @@ void MainWindow::updateMenuBar() {
         m_actionImportHistory->setEnabled(false);
         m_actionUpdatePath->setEnabled(false);
         // Edit:
+        m_actionCopy->setEnabled(false);
         m_actionDeleteSnapshot->setEnabled(false);
         m_actionSaveSnapshot->setEnabled(false);
         m_actionDeleteAllSnapshots->setEnabled(false);
@@ -1002,6 +1019,18 @@ void MainWindow::onExportSnapshot() {
 
         return img.save(params.path);
     }));
+}
+
+void MainWindow::onCopyCurrentImage() {
+    auto *tab = currentTab();
+    if (!tab || !tab->session())
+        return;
+
+    if (tab->session()->copyCurrentImageToClipboard()) {
+        notify(tr("Image copied to clipboard."));
+    } else {
+        notify(tr("Failed to copy image to clipboard."));
+    }
 }
 
 void MainWindow::onSaveSnapshot() {

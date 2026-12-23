@@ -1,7 +1,9 @@
 #include <QApplication>
 #include <QCache>
+#include <QClipboard>
 #include <QDateTime>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QThreadPool>
 #include <QTimer>
 #include <QtConcurrent>
@@ -200,6 +202,35 @@ std::optional<ReconstructionSequence> ImageSession::getReconstructionSequence(in
 int ImageSession::maxValidIndex() const {
     return m_isSnapshotOnly ? std::max(0, static_cast<int>(m_snapshots.size()) - 1)
                             : static_cast<int>(m_snapshots.size());
+}
+
+QImage ImageSession::currentImage() const {
+    if (isCurrentImageSelected() && !m_diskImage.isNull()) {
+        return m_diskImage;
+    }
+
+    if (auto *backend = uiReconstructor()) {
+        QImage image = backend->currentState();
+        if (!image.isNull()) {
+            return image;
+        }
+    }
+
+    auto seq = getReconstructionSequence();
+    if (!seq)
+        return QImage();
+
+    CPUSnapshotReconstructor cpu;
+    return cpu.reconstructToImage(*seq);
+}
+
+bool ImageSession::copyCurrentImageToClipboard() const {
+    QImage image = currentImage();
+    if (image.isNull())
+        return false;
+
+    QGuiApplication::clipboard()->setImage(image);
+    return true;
 }
 
 void ImageSession::selectSnapshot(int index) {

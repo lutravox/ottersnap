@@ -21,6 +21,7 @@ class TestImageSession : public QObject {
 
     void testOpenClose();
     void testSelectSnapshot();
+    void testCurrentImage();
     void testAutoSaveOnChange();
     void testAutoSaveAfterPathUpdate();
     void testAutoSaveAfterPathUpdateFreshSession();
@@ -113,6 +114,40 @@ void TestImageSession::testSelectSnapshot() {
     session.selectSnapshot(0);
     // Since there are no snapshots, it might not change index,
     // but the method should handle it gracefully.
+}
+
+void TestImageSession::testCurrentImage() {
+    AppSettings::setAutosaveSnapshots(false);
+    SnapshotManager::deleteAllSnapshots(m_testFilePath);
+    createTestImage(m_testFilePath, Qt::red);
+
+    ImageSession session;
+    QVERIFY(session.openImage(m_testFilePath));
+
+    // Current image selected: the disk image is returned as-is.
+    QImage current = session.currentImage();
+    QCOMPARE(current.size(), QSize(100, 100));
+    QCOMPARE(current.pixelColor(0, 0), QColor(Qt::red));
+
+    // Snapshot the red state, then move the disk image on to green.
+    QSignalSpy saveSpy(&session, &ImageSession::snapshotsChanged);
+    session.saveSnapshot();
+    QVERIFY(saveSpy.wait(2000));
+    QCOMPARE(session.snapshots().size(), 1);
+
+    createTestImage(m_testFilePath, Qt::green);
+    session.reloadImage();
+    QSignalSpy reloadSpy(&session, &ImageSession::imageChanged);
+    QVERIFY(reloadSpy.wait(2000));
+    QCOMPARE(session.currentImage().pixelColor(0, 0), QColor(Qt::green));
+
+    // Selecting the snapshot returns the reconstructed red image.
+    session.selectSnapshot(0);
+    QImage snapshot = session.currentImage();
+    QCOMPARE(snapshot.size(), QSize(100, 100));
+    QCOMPARE(snapshot.pixelColor(0, 0), QColor(Qt::red));
+
+    SnapshotManager::deleteAllSnapshots(m_testFilePath);
 }
 
 void TestImageSession::testAutoSaveOnChange() {

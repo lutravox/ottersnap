@@ -72,6 +72,15 @@ class ImageSession : public QObject, public IEffectsModel {
     /// snapshot index.
     std::optional<ReconstructionSequence> getReconstructionSequence(int index) const;
 
+    /// @brief Return the full-resolution image currently selected (a snapshot, or the
+    /// disk image when the current image is selected), without view effects applied.
+    /// @return The selected image, or a null image if it cannot be reconstructed.
+    QImage currentImage() const;
+
+    /// @brief Copy the currently selected image to the system clipboard.
+    /// @return True if an image was placed on the clipboard.
+    bool copyCurrentImageToClipboard() const;
+
     /// @brief Check if the given index refers to the current image (disk image).
     bool isCurrentImage(int index) const;
 

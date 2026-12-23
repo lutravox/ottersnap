@@ -57,6 +57,7 @@ class MainWindow : public QMainWindow {
     void onSessionInvalidated(const QString& filePath);
     void onOpenSnapshotRequested(const QString& path, const QUuid& uuid);
     void onSaveSnapshot();
+    void onCopyCurrentImage();
     void onDeleteCurrentSnapshotRequested();
     void onCloseTab(int index);
     void onCloseCurrentTab();
@@ -140,6 +141,7 @@ class MainWindow : public QMainWindow {
     QStringList  m_startupPaths;
 
     QAction *m_actionOpen;
+    QAction *m_actionCopy;
     QAction *m_actionSaveSnapshot;
     QAction *m_actionExportSnapshot;
     QAction *m_actionExportHistory;

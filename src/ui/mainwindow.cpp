@@ -1300,20 +1300,19 @@ void MainWindow::updateSnapshotTimeline() {
 void MainWindow::showEvent(QShowEvent *event) {
     QMainWindow::showEvent(event);
 
-    if (!AppSettings::restoreSession())
-        return;
-
-    // Defer session restore until showEvent() so that the layout is fully
-    // settled and QWindowContainer has its real size for proper rendering.
-    m_isRestoringSession = true;
-    QStringList paths = m_session.restorePaths();
-    for (size_t i = 0; i < paths.size(); ++i) {
-        const QString& path = paths.at(i);
-        bool           isLast = (i == paths.size() - 1);
-        openImageFile(path, isLast);
+    if (AppSettings::restoreSession()) {
+        // Defer session restore until showEvent() so that the layout is fully
+        // settled and QWindowContainer has its real size for proper rendering.
+        m_isRestoringSession = true;
+        QStringList paths = m_session.restorePaths();
+        for (size_t i = 0; i < paths.size(); ++i) {
+            const QString& path = paths.at(i);
+            bool           isLast = (i == paths.size() - 1);
+            openImageFile(path, isLast);
+        }
+        m_isRestoringSession = false;
+        updateSnapshotTimeline();
     }
-    m_isRestoringSession = false;
-    updateSnapshotTimeline();
 
     if (!m_startupPaths.isEmpty()) {
         const QStringList paths = m_startupPaths;

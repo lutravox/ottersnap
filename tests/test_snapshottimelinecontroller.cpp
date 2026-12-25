@@ -13,6 +13,8 @@ private slots:
     void init();
     void cleanup();
     void testSelection();
+    void testForceRefreshCurrentRow();
+    void testOutOfRangeRowIsNoOp();
     void testSecondarySelection();
     void testRowForDbId();
     void testClearNewStatus();
@@ -60,6 +62,45 @@ void TestSnapshotTimelineController::testSelection() {
     // Selecting same index should not emit signal
     m_controller->selectSnapshot(0);
     QCOMPARE(spy.count(), 1);
+}
+
+void TestSnapshotTimelineController::testForceRefreshCurrentRow() {
+    auto* model = m_controller->model();
+    QVector<QPixmap> thumbs = { QPixmap(), QPixmap() };
+    QVector<QString> labels = { "S1", "S2" };
+    QVector<QUuid> identities = { QUuid::createUuid(), QUuid::createUuid() };
+    model->setThumbnails(thumbs, labels, identities);
+
+    m_controller->selectSnapshot(0);
+    QCOMPARE(m_controller->currentSelectedIndex(), 0);
+
+    QSignalSpy imageChangedSpy(m_session, &ImageSession::imageChanged);
+
+    // Programmatic re-select of the current row: still a no-op.
+    m_controller->selectSnapshot(0);
+    QCOMPARE(imageChangedSpy.count(), 0);
+
+    // A user click on the current row forces a viewer refresh.
+    m_controller->selectSnapshot(0, true);
+    QCOMPARE(imageChangedSpy.count(), 1);
+    QCOMPARE(m_controller->currentSelectedIndex(), 0);
+}
+
+void TestSnapshotTimelineController::testOutOfRangeRowIsNoOp() {
+    auto* model = m_controller->model();
+    QVector<QPixmap> thumbs = { QPixmap(), QPixmap() };
+    QVector<QString> labels = { "S1", "S2" };
+    QVector<QUuid> identities = { QUuid::createUuid(), QUuid::createUuid() };
+    model->setThumbnails(thumbs, labels, identities);
+
+    m_controller->selectSnapshot(1);
+    QCOMPARE(m_controller->currentSelectedIndex(), 1);
+
+    QSignalSpy imageChangedSpy(m_session, &ImageSession::imageChanged);
+    m_controller->selectSnapshot(99);
+    m_controller->selectSnapshot(-1);
+    QCOMPARE(imageChangedSpy.count(), 0);
+    QCOMPARE(m_controller->currentSelectedIndex(), 1);
 }
 
 void TestSnapshotTimelineController::testSecondarySelection() {

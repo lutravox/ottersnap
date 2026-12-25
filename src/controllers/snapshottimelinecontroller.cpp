@@ -37,14 +37,18 @@ void SnapshotTimelineController::setSessionController(ImageSessionController *co
 }
 
 void SnapshotTimelineController::onActiveSessionChanged(ImageSession *session) {
+    // Drop the previous session's connection first: re-activating a session
+    // (tab switches) would otherwise accumulate duplicate imageChanged
+    // handlers on the same session.
+    QObject::disconnect(m_imageChangedConnection);
     if (session) {
         updateModel();
         m_currentUuid = session->currentUuid();
         emit snapshotSelected(currentSelectedIndex());
-        connect(session,
-                &ImageSession::imageChanged,
-                this,
-                &SnapshotTimelineController::onSessionImageChanged);
+        m_imageChangedConnection = connect(session,
+                                           &ImageSession::imageChanged,
+                                           this,
+                                           &SnapshotTimelineController::onSessionImageChanged);
     } else {
         m_model->setThumbnails({}, {}, {});
         m_currentUuid = "";
@@ -89,16 +93,24 @@ void SnapshotTimelineController::onSessionChanged() {
     emit snapshotSelected(currentSelectedIndex());
 }
 
-void SnapshotTimelineController::selectSnapshot(int row) {
+void SnapshotTimelineController::selectSnapshot(int row, bool forceRefresh) {
     ImageSession *session = m_sessionController ? m_sessionController->activeSession() : nullptr;
     if (!session)
         return;
 
-    if (row == currentSelectedIndex())
+    if (!m_model || row < 0 || row >= m_model->rowCount())
         return;
 
-    if (!m_model)
+    if (row == currentSelectedIndex()) {
+        // Re-selecting the current snapshot is normally a no-op, but a user
+        // click on it must still refresh the viewer: if an earlier update
+        // was dropped (deferred reconstruction, failed upload), the session
+        // and the viewer have diverged and only a forced re-push repairs it.
+        if (forceRefresh && m_sessionController) {
+            m_sessionController->refreshCurrentImage();
+        }
         return;
+    }
 
     QUuid uuid = m_model->data(m_model->index(row), SnapshotTimelineModel::UuidRole).value<QUuid>();
     QString identity =

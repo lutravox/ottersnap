@@ -129,6 +129,12 @@ void ImageSessionController::selectSnapshot(const QString& uuid) {
     }
 }
 
+void ImageSessionController::refreshCurrentImage() {
+    if (m_activeSession) {
+        m_activeSession->refreshCurrentImage();
+    }
+}
+
 void ImageSessionController::saveSnapshot() {
     if (m_activeSession) {
         m_activeSession->saveSnapshot();

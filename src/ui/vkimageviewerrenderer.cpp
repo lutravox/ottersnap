@@ -30,6 +30,9 @@ void VkImageViewerRenderer::clear() {
     m_activeReconstructor = nullptr;
     setRenderState(RenderState::Empty, m_currentGeneration);
     m_sourceImage = QImage();
+    // A deferred reconstruction belongs to a superseded selection.
+    m_pendingReconstruction.reset();
+    m_pendingGeneration = 0;
     m_textureView = VK_NULL_HANDLE;
     m_uboDirty = true;
 }
@@ -783,6 +786,11 @@ void VkImageViewerRenderer::setImage(const QImage& img, uint32_t generation) {
     if (!setRenderState(RenderState::Loading, generation))
         return;
 
+    // A plain image upload supersedes any deferred snapshot reconstruction:
+    // replaying it later would paint a snapshot the session no longer shows.
+    m_pendingReconstruction.reset();
+    m_pendingGeneration = 0;
+
     // Invalidate old texture view
     m_textureView = VK_NULL_HANDLE;
 
@@ -1065,7 +1073,14 @@ void VkImageViewerRenderer::render(QRhiCommandBuffer *cb) {
         reconstructor = m_activeReconstructor;
     }
 
-    if (reconstructor && (reconstructor->checkAndSwapBase() || reconstructor->isDirty())) {
+    // A Loading state means setImage() queued a plain image upload (e.g. the
+    // current disk image). A still-dirty reconstructor from the previous
+    // snapshot selection must not resurrect its Reconstructing state here:
+    // performUploads would copy the stale snapshot's state buffer instead of
+    // uploading the new image, leaving the viewer showing a previous
+    // snapshot while the session is already on the current image.
+    if (m_state != RenderState::Loading && reconstructor &&
+        (reconstructor->checkAndSwapBase() || reconstructor->isDirty())) {
         setRenderState(RenderState::Reconstructing, m_currentGeneration);
     }
 

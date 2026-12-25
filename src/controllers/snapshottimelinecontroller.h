@@ -31,7 +31,11 @@ class SnapshotTimelineController : public QObject {
 
     /// @brief Select a snapshot by its row index in the timeline.
     /// @param row The row index of the snapshot to select.
-    void selectSnapshot(int row);
+    /// @param forceRefresh When true and the row is already selected, force a
+    /// viewer refresh instead of treating the click as a no-op. Only user
+    /// clicks should pass true; programmatic re-syncs must not, or the
+    /// imageChanged -> syncTimelineSelection loop would recurse forever.
+    void selectSnapshot(int row, bool forceRefresh = false);
 
     /// @brief Marks a specific snapshot as "new" to trigger a visual highlight.
     /// @param uuid The UUID of the snapshot to mark.
@@ -107,6 +111,7 @@ class SnapshotTimelineController : public QObject {
 
     std::unique_ptr<SnapshotTimelineModel> m_model;
     ImageSessionController                *m_sessionController = nullptr;
+    QMetaObject::Connection                m_imageChangedConnection;
     QString                                m_currentUuid = "";
     QSet<int>                             m_selectedIndices;
 };

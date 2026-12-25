@@ -46,21 +46,10 @@ SnapshotTimeline::SnapshotTimeline(QWidget *parent) : QWidget(parent) {
     m_listView->installEventFilter(this);
     m_listView->setAutoFillBackground(true);
 
-    connect(m_listView, &QListView::clicked, this, [this](const QModelIndex& index) {
-        if (QApplication::keyboardModifiers() & (Qt::ControlModifier | Qt::ShiftModifier)) {
-            return;
-        }
-
-        m_controller->clearSelection();
-        m_delegate->setSelectedIndices({});
-        m_listView->viewport()->update();
-        emit selectionChanged();
-
-        int row = index.row();
-        if (m_controller) {
-            m_controller->selectSnapshot(row);
-        }
-    });
+    // Selection is handled on MouseButtonPress in eventFilter(), not via
+    // QListView::clicked: rapid clicks can lose the press/release pairing
+    // while the UI thread is busy reconstructing, dropping the last click.
+    // (The clicked handler previously lived here.)
 
     m_createButton = new QPushButton(tr("+"), this);
     m_createButton->setObjectName("createSnapshotButton");
@@ -162,6 +151,15 @@ bool SnapshotTimeline::eventFilter(QObject *obj, QEvent *event) {
                     QUuid uuid = uuidAt(index);
                     m_controller->model()->clearNewStatus(uuid);
                     m_listView->viewport()->update();
+
+                    // Select on press (see constructor note): consume the
+                    // event so QListView does not also emit clicked.
+                    m_controller->clearSelection();
+                    m_delegate->setSelectedIndices({});
+                    m_listView->viewport()->update();
+                    emit selectionChanged();
+                    m_controller->selectSnapshot(row, true);
+                    return true;
                 }
             } else if (me->button() == Qt::MiddleButton) {
                 // Secondary selection

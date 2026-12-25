@@ -34,6 +34,10 @@ class ImageSessionController : public QObject {
     /// @brief Select a snapshot in the active session.
     void selectSnapshot(const QString& uuid);
 
+    /// @brief Force the active session to re-emit imageChanged for its
+    /// current selection, refreshing a possibly stale viewer.
+    void refreshCurrentImage();
+
     /// @brief Trigger a snapshot of the active session.
     void saveSnapshot();
 

@@ -283,6 +283,15 @@ void ImageSession::selectSnapshot(const QString& uuid) {
     emit imageChanged();
 }
 
+void ImageSession::refreshCurrentImage() {
+    // Keep view state in sync in case dimensions changed since selection.
+    QSize newDims = dimensions();
+    if (newDims != QSize(m_viewState.imageWidth(), m_viewState.imageHeight())) {
+        m_viewState.updateImageSize(newDims.width(), newDims.height());
+    }
+    emit imageChanged();
+}
+
 void ImageSession::saveSnapshot() {
     if (m_diskImage.isNull())
         return;

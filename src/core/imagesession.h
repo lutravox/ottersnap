@@ -90,6 +90,11 @@ class ImageSession : public QObject, public IEffectsModel {
     void selectSnapshot(const QUuid& uuid);
     /// @brief Select a snapshot by its identity string.
     void selectSnapshot(const QString& uuid);
+    /// @brief Re-emit imageChanged for the current selection without changing it.
+    /// Used to repair a viewer that diverged from session state: every
+    /// selectSnapshot() guard treats re-selecting the current snapshot as a
+    /// no-op, so a stale viewer would otherwise never be refreshed.
+    void refreshCurrentImage();
     /// @brief Manually trigger a snapshot of the current image on disk.
     void saveSnapshot();
 

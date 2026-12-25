@@ -35,6 +35,15 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.0.10" date="2026-12-25" type="stable">
+      <description>
+        <p>
+          <ul>
+            <li>Fix: clicking the already-selected snapshot now refreshes a stale viewer instead of being a no-op</li>
+          </ul>
+        </p>
+      </description>
+    </release>
     <release version="1.0.9" date="2026-12-23" type="stable">
       <description>
         <p>

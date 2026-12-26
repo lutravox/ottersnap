@@ -35,6 +35,15 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.0.11" date="2026-12-26" type="stable">
+      <description>
+        <p>
+          <ul>
+            <li>Settings: choose how many snapshots are taken before a new full keyframe image is stored, trading faster reconstruction against more storage</li>
+          </ul>
+        </p>
+      </description>
+    </release>
     <release version="1.0.10" date="2026-12-25" type="stable">
       <description>
         <p>

@@ -125,8 +125,11 @@ SettingsDialog::SettingsDialog(AppSettingsController *settings,
     m_sbBaseInterval->setValue(m_settings->baseInterval());
     m_sbBaseInterval->setToolTip(tr("Create a new keyframe every this many snapshots "
                                     "instead of continuing the delta chain, shortening the "
-                                    "chain needed to reconstruct it. Set to 1 to store every "
-                                    "snapshot as a keyframe."));
+                                    "chain needed to reconstruct it. A lower value speeds up "
+                                    "reconstruction, since fewer deltas must be applied, but "
+                                    "keyframe images are stored in full, so each snapshot "
+                                    "takes more storage. Set to 1 to store every snapshot as "
+                                    "a keyframe."));
     storageGroup->addRow(tr("Snapshots before new keyframe:"), m_sbBaseInterval);
     m_tabs->addTab(imagesPage, tr("Images"));
 

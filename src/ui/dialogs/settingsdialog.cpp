@@ -123,11 +123,11 @@ SettingsDialog::SettingsDialog(AppSettingsController *settings,
     m_sbBaseInterval = new QSpinBox(this);
     m_sbBaseInterval->setRange(c_minBaseInterval, c_maxBaseInterval);
     m_sbBaseInterval->setValue(m_settings->baseInterval());
-    m_sbBaseInterval->setToolTip(tr("Create a new full base image every this many snapshots "
+    m_sbBaseInterval->setToolTip(tr("Create a new keyframe every this many snapshots "
                                     "instead of continuing the delta chain, shortening the "
                                     "chain needed to reconstruct it. Set to 1 to store every "
-                                    "snapshot as a base image."));
-    storageGroup->addRow(tr("Snapshots before new base image:"), m_sbBaseInterval);
+                                    "snapshot as a keyframe."));
+    storageGroup->addRow(tr("Snapshots before new keyframe:"), m_sbBaseInterval);
     m_tabs->addTab(imagesPage, tr("Images"));
 
     // --- Performance Tab ---

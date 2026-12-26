@@ -65,6 +65,20 @@ class TestAppSettingsController : public QObject {
         QVERIFY(!controller.toolbarVisible());
     }
 
+    void testBaseInterval() {
+        AppSettingsController controller;
+
+        controller.setBaseInterval(25);
+        QCOMPARE(controller.baseInterval(), 25);
+        QCOMPARE(AppSettings::baseInterval(), 25);
+
+        // Values below the minimum are clamped on write.
+        controller.setBaseInterval(0);
+        QCOMPARE(controller.baseInterval(), c_minBaseInterval);
+
+        controller.setBaseInterval(c_defaultBaseInterval);
+    }
+
     void testToolbarVisibility() {
         AppSettingsController controller;
 

@@ -32,6 +32,7 @@ class SettingsDialog : public QDialog {
     QRadioButton         *m_rbSnapshotOnReopen;
     QSpinBox             *m_sbThumbCacheSize;
     QSpinBox             *m_sbDeltaCacheSize;
+    QSpinBox             *m_sbBaseInterval;
     QPushButton          *m_btnBackgroundColor;
     QColor                m_bgColor;
     AppSettingsController *m_settings;

@@ -118,6 +118,16 @@ SettingsDialog::SettingsDialog(AppSettingsController *settings,
     autoGroup->addRow(tr("Autosave snapshot:"), m_rbNone);
     autoGroup->addRow("", m_rbAutosave);
     autoGroup->addRow("", m_rbSnapshotOnReopen);
+
+    auto *storageGroup = createGroup(imagesLayout, tr("Snapshot Storage"));
+    m_sbBaseInterval = new QSpinBox(this);
+    m_sbBaseInterval->setRange(c_minBaseInterval, c_maxBaseInterval);
+    m_sbBaseInterval->setValue(m_settings->baseInterval());
+    m_sbBaseInterval->setToolTip(tr("Create a new full base image every this many snapshots "
+                                    "instead of continuing the delta chain, shortening the "
+                                    "chain needed to reconstruct it. Set to 1 to store every "
+                                    "snapshot as a base image."));
+    storageGroup->addRow(tr("Snapshots before new base image:"), m_sbBaseInterval);
     m_tabs->addTab(imagesPage, tr("Images"));
 
     // --- Performance Tab ---
@@ -219,6 +229,7 @@ SettingsDialog::SettingsDialog(AppSettingsController *settings,
         ThumbnailCache::updateMaxCost(m_sbThumbCacheSize->value());
         m_settings->setMaxDeltaCacheSizeMB(m_sbDeltaCacheSize->value());
         DeltaCache::updateMaxCost(m_sbDeltaCacheSize->value());
+        m_settings->setBaseInterval(m_sbBaseInterval->value());
 
         // Commit pending shortcuts
         for (int i = 0; i < m_tabs->count(); ++i) {
@@ -255,6 +266,7 @@ void SettingsDialog::resetAllSettings() {
 
         case 1: // Images
             m_cbAutoreload->setChecked(c_defaultAutoreloadImages);
+            m_sbBaseInterval->setValue(c_defaultBaseInterval);
             if (c_defaultAutosaveSnapshots) {
                 m_rbAutosave->setChecked(true);
             } else if (c_defaultSnapshotOnReopen) {

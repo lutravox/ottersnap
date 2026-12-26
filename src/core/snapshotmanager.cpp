@@ -781,8 +781,24 @@ std::optional<SnapshotManager::SaveResult> SnapshotManager::saveSnapshot(
         s.parentUuid = snapshots.last().uuid;
     }
 
-    bool shouldBeBase = snapshots.isEmpty() ||
-                        ((static_cast<int>(snapshots.size())) % AppSettings::baseInterval() == 0);
+    bool shouldBeBase = snapshots.isEmpty();
+    if (!shouldBeBase) {
+        // Distance from the most recent base (counting that base itself), so
+        // a new base is written every baseInterval() snapshots. Counting from
+        // the last base (rather than the total snapshot count) keeps the
+        // interval correct when the setting is changed mid-chain or
+        // snapshots are deleted.
+        int  sinceBase = 0;
+        bool foundBase = false;
+        for (int i = snapshots.size() - 1; i >= 0; --i) {
+            ++sinceBase;
+            if (snapshots[i].isBase) {
+                foundBase = true;
+                break;
+            }
+        }
+        shouldBeBase = !foundBase || sinceBase >= AppSettings::baseInterval();
+    }
 
     QImage prevImg;
     if (!snapshots.isEmpty()) {

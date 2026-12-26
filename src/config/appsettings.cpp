@@ -1,4 +1,5 @@
 #include <QColor>
+#include <QtGlobal>
 #include "config/appsettings.h"
 
 constexpr char c_applicationName[] = "Ottersnap";
@@ -113,11 +114,13 @@ void AppSettings::setForceCpuReconstruction(bool value) {
 }
 
 int AppSettings::baseInterval() {
-    return settings().value(c_keyBaseInterval, c_defaultBaseInterval).toInt();
+    return qBound(c_minBaseInterval,
+                  settings().value(c_keyBaseInterval, c_defaultBaseInterval).toInt(),
+                  c_maxBaseInterval);
 }
 
 void AppSettings::setBaseInterval(int value) {
-    settings().setValue(c_keyBaseInterval, value);
+    settings().setValue(c_keyBaseInterval, qBound(c_minBaseInterval, value, c_maxBaseInterval));
 }
 
 QColor AppSettings::backgroundColor() {

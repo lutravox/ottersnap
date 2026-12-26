@@ -59,6 +59,12 @@ class AppSettingsController : public QObject {
     /// @brief Set the max delta cache size.
     void setMaxDeltaCacheSizeMB(int size);
 
+    /// @brief Return the number of snapshots between base snapshots.
+    int baseInterval() const;
+
+    /// @brief Set the number of snapshots between base snapshots.
+    void setBaseInterval(int value);
+
   private:
     ShortcutManager *m_shortcutManager = nullptr;
 };

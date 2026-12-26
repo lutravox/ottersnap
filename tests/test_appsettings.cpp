@@ -71,6 +71,15 @@ void TestAppSettings::testBaseInterval() {
     int testInterval = 50;
     AppSettings::setBaseInterval(testInterval);
     QCOMPARE(AppSettings::baseInterval(), testInterval);
+
+    // Out-of-range values are clamped rather than stored as-is.
+    AppSettings::setBaseInterval(0);
+    QCOMPARE(AppSettings::baseInterval(), c_minBaseInterval);
+    AppSettings::setBaseInterval(-5);
+    QCOMPARE(AppSettings::baseInterval(), c_minBaseInterval);
+    AppSettings::setBaseInterval(c_maxBaseInterval + 100);
+    QCOMPARE(AppSettings::baseInterval(), c_maxBaseInterval);
+    AppSettings::setBaseInterval(c_defaultBaseInterval);
 }
 
 void TestAppSettings::testScaleWithWindow() {

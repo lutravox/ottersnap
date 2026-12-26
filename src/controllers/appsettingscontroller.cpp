@@ -64,6 +64,14 @@ void AppSettingsController::setMaxDeltaCacheSizeMB(int size) {
     AppSettings::setMaxDeltaCacheSizeMB(size);
 }
 
+int AppSettingsController::baseInterval() const {
+    return AppSettings::baseInterval();
+}
+
+void AppSettingsController::setBaseInterval(int value) {
+    AppSettings::setBaseInterval(value);
+}
+
 bool AppSettingsController::scaleWithWindow() const {
     return AppSettings::scaleWithWindow();
 }

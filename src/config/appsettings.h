@@ -15,6 +15,8 @@ constexpr bool c_defaultToolbarVisible = true;
 constexpr bool c_defaultForceCpuReconstruction = false;
 // UI range
 constexpr int c_minCacheSizeMB = 16;
+constexpr int c_minBaseInterval = 1;
+constexpr int c_maxBaseInterval = 1000;
 // Setting keys
 constexpr std::string_view c_keyResizeToFit = "General/resizeToFit";
 constexpr std::string_view c_keyRestoreSession = "General/restoreSession";
@@ -105,9 +107,11 @@ class AppSettings {
     /// @brief Set whether GPU reconstruction should be bypassed.
     static void setForceCpuReconstruction(bool value);
 
-    /// @brief Return the interval between base snapshots.
+    /// @brief Return the number of snapshots between base snapshots.
+    /// @return The interval, clamped to [c_minBaseInterval, c_maxBaseInterval].
     static int baseInterval();
-    /// @brief Set the interval between base snapshots.
+    /// @brief Set the number of snapshots between base snapshots.
+    /// @param value The interval; clamped to [c_minBaseInterval, c_maxBaseInterval].
     static void setBaseInterval(int value);
 
     /// @brief Return the maximum memory allowed for the thumbnail cache in MB.

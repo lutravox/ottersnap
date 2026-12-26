@@ -40,6 +40,8 @@ class TestSnapshotManager : public QObject {
     void testMultipleSnapshots();
     void testSizeChangeTriggersBase();
     void testBaseIntervalLogic();
+    void testBaseIntervalOneMakesEverySnapshotBase();
+    void testBaseIntervalChangeMidChain();
 
     // Reconstruction & Resizing
     void testReconstructSnapshot();
@@ -304,7 +306,8 @@ void TestSnapshotManager::testBaseIntervalLogic() {
     QString path = testFilePath("baseInterval");
     SnapshotManager::deleteAllSnapshots(path);
 
-    // Set a small interval for testing
+    // Set a small interval for testing: a new base is written every
+    // 3 snapshots, i.e. the 1st and 4th snapshots.
     int testInterval = 3;
     AppSettings::setBaseInterval(testInterval);
 
@@ -317,18 +320,55 @@ void TestSnapshotManager::testBaseIntervalLogic() {
     QVector<ImageSnapshot> snaps = SnapshotManager::loadSnapshots(path);
     QCOMPARE(snaps.size(), 5);
 
-    // Index 1: Always base
-    QVERIFY(snaps[0].isBase);
-    // Index 2: Delta
-    QVERIFY(!snaps[1].isBase);
-    // Index 3: Delta
-    QVERIFY(!snaps[2].isBase);
-    // Index 4: Base (since (4-1) % 3 == 0)
-    QVERIFY(snaps[3].isBase);
-    // Index 5: Delta
-    QVERIFY(!snaps[4].isBase);
+    QVERIFY(snaps[0].isBase);  // First snapshot is always a base
+    QVERIFY(!snaps[1].isBase); // 1 snapshot since the base
+    QVERIFY(!snaps[2].isBase); // 2 snapshots since the base
+    QVERIFY(snaps[3].isBase);  // 3 snapshots since the base: new base
+    QVERIFY(!snaps[4].isBase); // 1 snapshot since the new base
 
     // Reset to default
+    AppSettings::setBaseInterval(100);
+}
+
+void TestSnapshotManager::testBaseIntervalOneMakesEverySnapshotBase() {
+    QString path = testFilePath("baseIntervalOne");
+    SnapshotManager::deleteAllSnapshots(path);
+
+    AppSettings::setBaseInterval(1);
+    for (int i = 0; i < 3; ++i) {
+        SnapshotManager::saveSnapshot(path, makeImage(10, 10, QColor(i * 80, 0, 0)));
+    }
+
+    QVector<ImageSnapshot> snaps = SnapshotManager::loadSnapshots(path);
+    QCOMPARE(snaps.size(), 3);
+    for (const auto& s : snaps) {
+        QVERIFY(s.isBase);
+    }
+
+    AppSettings::setBaseInterval(100);
+}
+
+void TestSnapshotManager::testBaseIntervalChangeMidChain() {
+    QString path = testFilePath("baseIntervalMidChain");
+    SnapshotManager::deleteAllSnapshots(path);
+
+    // Start with a long interval: the first few snapshots are deltas.
+    AppSettings::setBaseInterval(100);
+    SnapshotManager::saveSnapshot(path, makeImage(10, 10, QColor(0, 0, 0)));
+    SnapshotManager::saveSnapshot(path, makeImage(10, 10, QColor(40, 0, 0)));
+
+    // Lowering the interval must count snapshots since the last base, so
+    // the next save (already 2 snapshots since the base) is a base under
+    // interval 2, even though only 2 snapshots exist in total.
+    AppSettings::setBaseInterval(2);
+    SnapshotManager::saveSnapshot(path, makeImage(10, 10, QColor(80, 0, 0)));
+
+    QVector<ImageSnapshot> snaps = SnapshotManager::loadSnapshots(path);
+    QCOMPARE(snaps.size(), 3);
+    QVERIFY(snaps[0].isBase);
+    QVERIFY(!snaps[1].isBase);
+    QVERIFY(snaps[2].isBase);
+
     AppSettings::setBaseInterval(100);
 }
 
